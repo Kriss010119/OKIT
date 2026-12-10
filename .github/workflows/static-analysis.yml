@@ -1,0 +1,66 @@
+name: HW CI/CD
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  static-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Create report file
+        run: echo "# Static Analysis Report" > report.md
+
+      - name: 1. Black
+        run: |
+          echo "## 1. Black" >> report.md
+          black --check --diff . 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 2. Flake8
+        run: |
+          echo "## 2. Flake8" >> report.md
+          flake8 src/ 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 3. Flake8 cognitive complexity
+        run: |
+          echo "## 3. Cognitive Complexity (CCR001)" >> report.md
+          flake8 src/ --select=CCR001 --max-cognitive-complexity=7 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 4. Pyrefly
+        run: |
+          echo "## 4. Pyrefly" >> report.md
+          pyrefly check 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 5. Vulture
+        run: |
+          echo "## 5. Vulture" >> report.md
+          vulture src/ tests/ vulture_whitelist.py 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 6. Bandit
+        run: |
+          echo "## 6. Bandit" >> report.md
+          bandit -r src/ 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: 7. Pytest
+        run: |
+          echo "## 7. Pytest" >> report.md
+          pytest 2>&1 | tee -a report.md
+        continue-on-error: false
+
+      - name: Save report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-analysis-report
+          path: report.md
