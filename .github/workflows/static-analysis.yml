@@ -15,7 +15,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.9"
           
       - name: Install dependencies
         run: |
@@ -33,7 +33,7 @@ jobs:
       - name: 2. Flake8
         run: |
           echo "## 2. Flake8" >> report.md
-          flake8 src/ 2>&1 | tee -a report.md
+          flake8 src/ --extend-ignore=CCR001 2>&1 | tee -a report.md
         continue-on-error: false
 
       - name: 3. Flake8 cognitive complexity
