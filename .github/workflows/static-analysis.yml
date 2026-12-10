@@ -75,7 +75,7 @@ jobs:
       - name: 7. Pytest
         run: |
           echo "## 7. Pytest" >> report.md
-          pytest 2>&1 | tee -a report.md
+          SERVER_URL=http://localhost:7000 pytest 2>&1 | tee -a report.md
         continue-on-error: false
 
       - name: Save report
