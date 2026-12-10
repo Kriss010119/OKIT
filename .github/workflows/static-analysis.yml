@@ -60,6 +60,18 @@ jobs:
           bandit -r src/ 2>&1 | tee -a report.md
         continue-on-error: false
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      
+      - name: Start Java server
+        run: |
+          cd server
+          java -jar HomeTask04Java.jar &
+          sleep 5
+
       - name: 7. Pytest
         run: |
           echo "## 7. Pytest" >> report.md
